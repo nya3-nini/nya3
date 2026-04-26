@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Writer — A Shared Story</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0e17;
+            --bg-card: #1a1924;
+            --bg-hover: #242336;
+            --text: #fffffe;
+            --text-muted: #a7a9be;
+            --accent: #ff8906;
+            --accent-hover: #e07800;
+            --success: #2cb67d;
+            --danger: #e53170;
+            --border: #2e2f3e;
+            --shadow: rgba(0,0,0,0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Introduction Modal */
+        .intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 14, 23, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .intro-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,137,6,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .intro-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .intro-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .intro-card h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .intro-card .tagline {
+            color: var(--accent);
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            letter-spacing: 0.05em;
+        }
+
+        .intro-features {
+            text-align: left;
+            margin: 2rem 0;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .feature-item .icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .feature-item h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text);
+        }
+
+        .feature-item p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255,137,6,0.3);
+        }
+
+        /* Header */
+        header {
+            background: rgba(15, 14, 23, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--danger));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            transition: transform 0.3s ease;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Story Area */
+        .story-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .story-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .story-header h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .story-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .story-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .story-content {
+            padding: 2rem;
+            min-height: 400px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            line-height: 1.8;
+            color: var(--text);
+        }
+
+        .story-line {
+            display: inline;
+            padding: 0.2rem 0;
+            transition: background 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .story-line:hover {
+            background: rgba(255,137,6,0.1);
+        }
+
+        .story-line .author-tag {
+            display: inline-block;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            color: var(--accent);
+            margin-left: 0.3rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+            vertical-align: super;
+        }
+
+        .story-line:hover .author-tag {
+            opacity: 1;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .input-wrapper textarea {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            resize: none;
+            height: 80px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .input-wrapper textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .submit-btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 0 1.5rem;
+            height: 80px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .input-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .timer {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .timer.ready {
+            color: var(--success);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .sidebar-card h3 {
+            padding: 1.2rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Leaderboard */
+        .leaderboard-list {
+            padding: 0.5rem 0;
+        }
+
+        .leader-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 1.5rem;
+            transition: background 0.3s ease;
+            cursor: pointer;
+        }
+
+        .leader-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .rank.gold { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #000; }
+        .rank.silver { background: linear-gradient(135deg, #e0e0e0, #a0a0a0); color: #000; }
+        .rank.bronze { background: linear-gradient(135deg, #cd7f32, #8b4513); color: #fff; }
+        .rank.other { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+
+        .leader-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .leader-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .leader-line {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 0.2rem;
+            font-style: italic;
+        }
+
+        .leader-likes {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: var(--danger);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* Writers List */
+        .writers-list {
+            padding: 0.5rem 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .writers-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .writers-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .writers-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .writer-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.7rem 1.5rem;
+            transition: background 0.3s ease;
+            cursor: pointer;
+        }
+
+        .writer-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .writer-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .writer-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .writer-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .writer-bio {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 0.1rem;
+        }
+
+        .writer-lines {
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Chat Box */
+        .chat-section {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 380px;
+            max-height: 500px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            z-index: 50;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+        }
+
+        .chat-section.minimized {
+            transform: translateY(calc(100% - 60px));
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background: rgba(255,255,255,0.02);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .chat-header h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chat-header .online-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .chat-toggle {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .chat-section.minimized .chat-toggle {
+            transform: rotate(180deg);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            max-height: 350px;
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 0.7rem;
+            align-items: flex-start;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .chat-bubble {
+            background: var(--bg);
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+            max-width: calc(100% - 50px);
+        }
+
+        .chat-bubble .chat-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.2rem;
+        }
+
+        .chat-bubble .chat-text {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: var(--text);
+        }
+
+        .chat-bubble .chat-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 0.7rem 1.2rem;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input-area input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .chat-send {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .chat-send:hover {
+            transform: scale(1.1);
+            background: var(--accent-hover);
+        }
+
+        /* Like Button */
+        .like-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+        }
+
+        .like-btn:hover {
+            color: var(--danger);
+            background: rgba(229, 49, 112, 0.1);
+        }
+
+        .like-btn.liked {
+            color: var(--danger);
+        }
+
+        .like-btn.liked svg {
+            fill: currentColor;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            z-index: 2000;
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .toast.warning { border-left: 4px solid var(--accent); }
+
+        /* Bio Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            padding: 2rem;
+            max-width: 450px;
+            width: 100%;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-group textarea {
+            resize: none;
+            height: 80px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-actions .btn-cancel {
+            background: var(--bg-hover);
+            color: var(--text);
+        }
+
+        .modal-actions .btn-save {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .modal-actions .btn-save:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .chat-section {
+                width: calc(100% - 2rem);
+                right: 1rem;
+                bottom: 1rem;
+            }
+            
+            .intro-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .intro-card h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <!-- Introduction Modal -->
+    <div class="intro-overlay" id="introOverlay">
+        <div class="intro-card">
+            <div class="intro-content">
+                <div class="intro-icon">✍️</div>
+                <h1>The Writer</h1>
+                <p class="tagline">A shared story written one line at a time</p>
+                
+                <div class="intro-features">
+                    <div class="feature-item">
+                        <span class="icon">📝</span>
+                        <div>
+                            <h3>One Line Every 12 Hours</h3>
+                            <p>No pressure, no plot — just whatever comes next. Take your time.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="icon">👤</span>
+                        <div>
+                            <h3>Build Your Writer Bio</h3>
+                            <p>Every person who joins gets a profile. Show the world who you are.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="icon">❤️</span>
+                        <div>
+                            <h3>Like the Best Lines</h3>
+                            <p>The top contributions sit on the leaderboard. Simple, weird, and ours.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="icon">💬</span>
+                        <div>
+                            <h3>Chat With Fellow Writers</h3>
+                            <p>Discuss the story, share ideas, or just hang out in the chat box.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="closeIntro()">Enter the Story</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bio Modal -->
+    <div class="modal-overlay" id="bioModal">
+        <div class="modal">
+            <h2>Create Your Writer Profile</h2>
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" id="bioName" placeholder="What should we call you?" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label>Your Bio</label>
+                <textarea id="bioText" placeholder="Tell us a little about yourself..." maxlength="120"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Pick a Color</label>
+                <input type="color" id="bioColor" value="#ff8906" style="width: 100%; height: 40px; border-radius: 10px; border: none; cursor: pointer;">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeBioModal()">Cancel</button>
+                <button class="btn-save" onclick="saveBio()">Join the Story</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span id="toastIcon">✓</span>
+        <span id="toastMessage">Message</span>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <a href="#" class="logo">The <span>Writer</span></a>
+        <div class="header-actions">
+            <button class="btn-ghost" onclick="openBioModal()">Edit Profile</button>
+            <div class="user-avatar" id="headerAvatar" onclick="openBioModal()">?</div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Story Section -->
+        <div class="story-section">
+            <div class="story-header">
+                <h2>📖 Our Story</h2>
+                <div class="story-meta">
+                    <span>👥 <span id="writerCount">0</span> writers</span>
+                    <span>📜 <span id="lineCount">0</span> lines</span>
+                    <span>❤️ <span id="totalLikes">0</span> likes</span>
+                </div>
+            </div>
+            <div class="story-content" id="storyContent">
+                <em style="color: var(--text-muted);">The story begins with you...</em>
+            </div>
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <textarea id="storyInput" placeholder="Add your line to the story..." maxlength="200"></textarea>
+                    <button class="submit-btn" id="submitBtn" onclick="submitLine()">➤</button>
+                </div>
+                <div class="input-info">
+                    <span id="charCount">0/200</span>
+                    <span class="timer" id="timer">Ready to write</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Leaderboard -->
+            <div class="sidebar-card">
+                <h3>🏆 Leaderboard</h3>
+                <div class="leaderboard-list" id="leaderboard">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Writers -->
+            <div class="sidebar-card">
+                <h3>👥 Writers</h3>
+                <div class="writers-list" id="writersList">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Box -->
+    <div class="chat-section minimized" id="chatSection">
+        <div class="chat-header" onclick="toggleChat()">
+            <h3><span class="online-dot"></span> Writer's Lounge</h3>
+            <button class="chat-toggle">▼</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message">
+                <div class="chat-avatar" style="background: linear-gradient(135deg, #ff8906, #e53170);">S</div>
+                <div class="chat-bubble">
+                    <div class="chat-name">StoryBot</div>
+                    <div class="chat-text">Welcome to The Writer! Be kind, be creative, be weird. 🎭</div>
+                    <div class="chat-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Say something nice..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button class="chat-send" onclick="sendChat()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA & STATE ====================
+        const BAD_WORDS = [
+            'fuck', 'shit', 'bitch', 'asshole', 'damn', 'crap', 'hell', 'bastard', 'dick', 'pussy',
+            'cock', 'whore', 'slut', 'retard', 'nigger', 'fag', 'cunt', 'kill yourself', 'kys',
+            'stupid', 'idiot', 'moron', 'dumbass', 'loser', 'trash', 'garbage', 'hate you', 'die',
+            'sex', 'porn', 'xxx', 'nude', 'naked', 'rape', 'murder', 'suicide'
+        ];
+
+        const COLORS = [
+            '#ff8906', '#e53170', '#2cb67d', '#7f5af0', '#00d4aa',
+            '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7',
+            '#dfe6e9', '#fd79a8', '#a29bfe', '#00b894', '#e17055'
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('writerUser')) || null;
+        let storyLines = JSON.parse(localStorage.getItem('writerStory')) || [];
+        let writers = JSON.parse(localStorage.getItem('writerWriters')) || {};
+        let chatMessages = JSON.parse(localStorage.getItem('writerChat')) || [];
+        let lastSubmitTime = parseInt(localStorage.getItem('writerLastSubmit')) || 0;
+        let likedLines = JSON.parse(localStorage.getItem('writerLikes')) || [];
+
+        // Demo data if empty
+        if (storyLines.length === 0) {
+            storyLines = [
+                { id: 1, text: "The old lighthouse keeper hadn't spoken to another soul in forty-seven years, until the morning he found a red shoe on his doorstep.", author: "Mara", authorColor: "#ff8906", likes: 24, timestamp: Date.now() - 86400000 },
+                { id: 2, text: "It was a child's shoe, size four, with a silver buckle that caught the dawn light like a wink from something ancient.", author: "Juniper", authorColor: "#2cb67d", likes: 18, timestamp: Date.now() - 72000000 },
+                { id: 3, text: "He picked it up with trembling hands, remembering the daughter he'd lost to the sea — but she had never worn red.", author: "Orion", authorColor: "#7f5af0", likes: 31, timestamp: Date.now() - 60000000 },
+                { id: 4, text: "A seagull laughed overhead as the tide began to whisper secrets in a language only the dead understood.", author: "Mara", authorColor: "#ff8906", likes: 15, timestamp: Date.now() - 48000000 },
+                { id: 5, text: "From the fog, a small figure emerged, barefoot, wearing exactly one red shoe.", author: "Silas", authorColor: "#e53170", likes: 42, timestamp: Date.now() - 36000000 }
+            ];
+            
+            writers = {
+                "Mara": { name: "Mara", bio: "Writer of strange things and keeper of cats.", color: "#ff8906", lines: 2 },
+                "Juniper": { name: "Juniper", bio: "Botanist by day, dreamer by night.", color: "#2cb67d", lines: 1 },
+                "Orion": { name: "Orion", bio: "Stargazer and story collector.", color: "#7f5af0", lines: 1 },
+                "Silas": { name: "Silas", bio: "I write what the shadows tell me.", color: "#e53170", lines: 1 }
+            };
+            
+            chatMessages = [
+                { name: "StoryBot", color: "#ff8906", text: "Welcome to The Writer! Be kind, be creative, be weird. 🎭", time: Date.now() - 3600000 },
+                { name: "Mara", color: "#ff8906", text: "That last line gave me chills!", time: Date.now() - 1800000 },
+                { name: "Silas", color: "#e53170", text: "Thanks! I wonder who the child is...", time: Date.now() - 900000 },
+                { name: "Juniper", color: "#2cb67d", text: "Maybe it's not a child at all 👀", time: Date.now() - 300000 }
+            ];
+            
+            saveAll();
+        }
+
+        function saveAll() {
+            localStorage.setItem('writerStory', JSON.stringify(storyLines));
+            localStorage.setItem('writerWriters', JSON.stringify(writers));
+            localStorage.setItem('writerChat', JSON.stringify(chatMessages));
+            localStorage.setItem('writerLikes', JSON.stringify(likedLines));
+            if (currentUser) localStorage.setItem('writerUser', JSON.stringify(currentUser));
+            localStorage.setItem('writerLastSubmit', lastSubmitTime.toString());
+        }
+
+        // ==================== FILTER ====================
+        function containsBadWords(text) {
+            const lower = text.toLowerCase();
+            return BAD_WORDS.some(word => lower.includes(word));
+        }
+
+        function filterText(text) {
+            let filtered = text;
+            BAD_WORDS.forEach(word => {
+                const regex = new RegExp(word, 'gi');
+                filtered = filtered.replace(regex, '*'.repeat(word.length));
+            });
+            return filtered;
+        }
+
+        // ==================== INTRO ====================
+        function closeIntro() {
+            document.getElementById('introOverlay').classList.add('hidden');
+            if (!currentUser) {
+                setTimeout(openBioModal, 500);
+            }
+        }
+
+        // ==================== BIO MODAL ====================
+        function openBioModal() {
+            document.getElementById('bioModal').classList.add('active');
+            if (currentUser) {
+                document.getElementById('bioName').value = currentUser.name;
+                document.getElementById('bioText').value = currentUser.bio || '';
+                document.getElementById('bioColor').value = currentUser.color;
+            }
+        }
+
+        function closeBioModal() {
+            document.getElementById('bioModal').classList.remove('active');
+        }
+
+        function saveBio() {
+            const name = document.getElementById('bioName').value.trim();
+            const bio = document.getElementById('bioText').value.trim();
+            const color = document.getElementById('bioColor').value;
+
+            if (!name) {
+                showToast('Please enter your name', 'error');
+                return;
+            }
+
+            if (containsBadWords(name) || containsBadWords(bio)) {
+                showToast('Please keep it clean ✨', 'error');
+                return;
+            }
+
+            currentUser = { name, bio: bio || 'A mysterious writer...', color };
+            
+            if (!writers[name]) {
+                writers[name] = { name, bio: currentUser.bio, color, lines: 0 };
+            } else {
+                writers[name].bio = currentUser.bio;
+                writers[name].color = color;
+            }
+
+            localStorage.setItem('writerUser', JSON.stringify(currentUser));
+            saveAll();
+            updateUI();
+            closeBioModal();
+            showToast(`Welcome, ${name}! ✍️`, 'success');
+        }
+
+        // ==================== STORY ====================
+        function renderStory() {
+            const container = document.getElementById('storyContent');
+            if (storyLines.length === 0) {
+                container.innerHTML = '<em style="color: var(--text-muted);">The story begins with you...</em>';
+                return;
+            }
+
+            container.innerHTML = storyLines.map((line, index) => {
+                const isLiked = likedLines.includes(line.id);
+                return `<span class="story-line" title="By ${line.author}">${line.text} 
+                    <span class="author-tag" onclick="showWriterProfile('${line.author}')">@${line.author}</span>
+                    <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${line.id})">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        ${line.likes || 0}
+                    </button>
+                </span>${index < storyLines.length - 1 ? ' ' : ''}`;
+            }).join('');
+
+            document.getElementById('lineCount').textContent = storyLines.length;
+            document.getElementById('totalLikes').textContent = storyLines.reduce((sum, l) => sum + (l.likes || 0), 0);
+        }
+
+        function submitLine() {
+            if (!currentUser) {
+                openBioModal();
+                return;
+            }
+
+            const input = document.getElementById('storyInput');
+            let text = input.value.trim();
+
+            if (!text) {
+                showToast('Write something first! ✨', 'warning');
+                return;
+            }
+
+            if (containsBadWords(text)) {
+                text = filterText(text);
+                showToast('Filtered some words. Keep it creative! 🎨', 'warning');
+            }
+
+            const now = Date.now();
+            const timeSinceLast = now - lastSubmitTime;
+            const twelveHours = 12 * 60 * 60 * 1000;
+
+            if (timeSinceLast < twelveHours && lastSubmitTime !== 0) {
+                const remaining = Math.ceil((twelveHours - timeSinceLast) / 1000 / 60);
+                showToast(`Wait ${remaining} more minutes ✋`, 'error');
+                return;
+            }
+
+            const newLine = {
+                id: Date.now(),
+                text: text,
+                author: currentUser.name,
+                authorColor: currentUser.color,
+                likes: 0,
+                timestamp: now
+            };
+
+            storyLines.push(newLine);
+            
+            if (!writers[currentUser.name]) {
+                writers[currentUser.name] = { 
+                    name: currentUser.name, 
+                    bio: currentUser.bio, 
+                    color: currentUser.color, 
+                    lines: 1 
+                };
+            } else {
+                writers[currentUser.name].lines = (writers[currentUser.name].lines || 0) + 1;
+            }
+
+            lastSubmitTime = now;
+            input.value = '';
+            document.getElementById('charCount').textContent = '0/200';
+            
+            saveAll();
+            updateUI();
+            showToast('Your line has been added! 📖', 'success');
+        }
+
+        function toggleLike(lineId) {
+            const line = storyLines.find(l => l.id === lineId);
+            if (!line) return;
+
+            const index = likedLines.indexOf(lineId);
+            if (index > -1) {
+                likedLines.splice(index, 1);
+                line.likes = Math.max(0, (line.likes || 0) - 1);
+            } else {
+                likedLines.push(lineId);
+                line.likes = (line.likes || 0) + 1;
+            }
+
+            saveAll();
+            updateUI();
+        }
+
+        // ==================== LEADERBOARD ====================
+        function renderLeaderboard() {
+            const sorted = [...storyLines].sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 5);
+            const container = document.getElementById('leaderboard');
+
+            if (sorted.length === 0) {
+                container.innerHTML = '<div style="padding: 1.5rem; text-align: center; color: var(--text-muted);">No lines yet...</div>';
+                return;
+            }
+
+            container.innerHTML = sorted.map((line, index) => {
+                const rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : 'other';
+                const writer = writers[line.author] || {};
+                return `
+                    <div class="leader-item" onclick="showWriterProfile('${line.author}')">
+                        <div class="rank ${rankClass}">${index + 1}</div>
+                        <div class="leader-info">
+                            <div class="leader-name">${line.author}</div>
+                            <div class="leader-line">"${line.text.substring(0, 40)}${line.text.length > 40 ? '...' : ''}"</div>
+                        </div>
+                        <div class="leader-likes">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                            ${line.likes || 0}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== WRITERS LIST ====================
+        function renderWriters() {
+            const writerList = Object.values(writers);
+            document.getElementById('writerCount').textContent = writerList.length;
+            const container = document.getElementById('writersList');
+
+            if (writerList.length === 0) {
+                container.innerHTML = '<div style="padding: 1.5rem; text-align: center; color: var(--text-muted);">No writers yet...</div>';
+                return;
+            }
+
+            container.innerHTML = writerList.map(w => `
+                <div class="writer-item" onclick="showWriterProfile('${w.name}')">
+                    <div class="writer-avatar" style="background: linear-gradient(135deg, ${w.color}, ${w.color}88);">
+                        ${w.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="writer-details">
+                        <div class="writer-name">${w.name}</div>
+                        <div class="writer-bio">${w.bio || 'A mysterious writer...'}</div>
+                    </div>
+                    <div class="writer-lines">${w.lines || 0}</div>
+                </div>
+            `).join('');
+        }
+
+        function showWriterProfile(name) {
+            const writer = writers[name];
+            if (!writer) return;
+            showToast(`${writer.name}: "${writer.bio}" — ${writer.lines || 0} lines written`, 'success');
+        }
+
+        // ==================== TIMER ====================
+        function updateTimer() {
+            const timerEl = document.getElementById('timer');
+            const btn = document.getElementById('submitBtn');
+            
+            if (!currentUser) {
+                timerEl.textContent = 'Create a profile to write';
+                timerEl.classList.remove('ready');
+                btn.disabled = true;
+                return;
+            }
+
+            const now = Date.now();
+            const timeSinceLast = now - lastSubmitTime;
+            const twelveHours = 12 * 60 * 60 * 1000;
+
+            if (lastSubmitTime === 0 || timeSinceLast >= twelveHours) {
+                timerEl.textContent = '✨ Ready to write!';
+                timerEl.classList.add('ready');
+                btn.disabled = false;
+            } else {
+                const remaining = twelveHours - timeSinceLast;
+                const hours = Math.floor(remaining / (1000 * 60 * 60));
+                const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+                timerEl.textContent = `⏳ ${hours}h ${minutes}m until next line`;
+                timerEl.classList.remove('ready');
+                btn.disabled = true;
+            }
+        }
+
+        // ==================== CHAT ====================
+        function toggleChat() {
+            document.getElementById('chatSection').classList.toggle('minimized');
+        }
+
+        function renderChat() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = chatMessages.map(msg => `
+                <div class="chat-message">
+                    <div class="chat-avatar" style="background: linear-gradient(135deg, ${msg.color}, ${msg.color}88);">
+                        ${msg.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="chat-bubble">
+                        <div class="chat-name">${msg.name}</div>
+                        <div class="chat-text">${msg.text}</div>
+                        <div class="chat-time">${formatTime(msg.time)}</div>
+                    </div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            let text = input.value.trim();
+
+            if (!text) return;
+            if (!currentUser) {
+                showToast('Create a profile first! 👤', 'warning');
+                return;
+            }
+
+            if (containsBadWords(text)) {
+                text = filterText(text);
+                showToast('Keep it friendly! ✨', 'warning');
+            }
+
+            chatMessages.push({
+                name: currentUser.name,
+                color: currentUser.color,
+                text: text,
+                time: Date.now()
+            });
+
+            // Keep only last 50 messages
+            if (chatMessages.length > 50) chatMessages = chatMessages.slice(-50);
+
+            input.value = '';
+            saveAll();
+            renderChat();
+        }
+
+        function formatTime(timestamp) {
+            const diff = Date.now() - timestamp;
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+            return `${Math.floor(diff / 86400000)}d ago`;
+        }
+
+        // ==================== TOAST ====================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+
+            toast.className = `toast ${type}`;
+            icon.textContent = type === 'success' ? '✓' : type === 'error' ? '✕' : '⚠';
+            msg.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ==================== UI UPDATES ====================
+        function updateUI() {
+            renderStory();
+            renderLeaderboard();
+            renderWriters();
+            renderChat();
+            updateTimer();
+            updateHeader();
+        }
+
+        function updateHeader() {
+            const avatar = document.getElementById('headerAvatar');
+            if (currentUser) {
+                avatar.textContent = currentUser.name.charAt(0).toUpperCase();
+                avatar.style.background = `linear-gradient(135deg, ${currentUser.color}, ${currentUser.color}88)`;
+            }
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('storyInput').addEventListener('input', function() {
+            document.getElementById('charCount').textContent = `${this.value.length}/200`;
+        });
+
+        // Check if intro was already seen
+        if (localStorage.getItem('writerIntroSeen')) {
+            document.getElementById('introOverlay').classList.add('hidden');
+        } else {
+            localStorage.setItem('writerIntroSeen', 'true');
+        }
+
+        // Initialize
+        updateUI();
+        setInterval(updateTimer, 60000); // Update timer every minute
+        setInterval(() => {
+            // Simulate other users occasionally
+            if (Math.random() < 0.1 && storyLines.length > 0) {
+                updateUI(); // Refresh to show any "live" feeling
+            }
+        }, 30000);
+    </script>
+</body>
+</html>'''
+
+# Save the file
+with open('/mnt/agents/output/the_writer.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("File saved successfully!")
+print(f"File size: {len(html_content)} characters")
